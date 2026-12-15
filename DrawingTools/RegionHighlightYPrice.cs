@@ -136,22 +136,6 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 		public ChartAnchor StartAnchor	{ get; set; }
 		public ChartAnchor EndAnchor	{ get; set; }
 
-		[XmlIgnore]
-		[Display(Name = "Start Y", GroupName = "Data", Order = 1)]
-		public double StartY
-		{
-			get { return StartAnchor != null ? StartAnchor.Price : 0; }
-			set { if (StartAnchor != null) StartAnchor.Price = value; }
-		}
-
-		[XmlIgnore]
-		[Display(Name = "End Y", GroupName = "Data", Order = 2)]
-		public double EndY
-		{
-			get { return EndAnchor != null ? EndAnchor.Price : 0; }
-			set { if (EndAnchor != null) EndAnchor.Price = value; }
-		}
-
 		#endregion
 
 		public override IEnumerable<ChartAnchor> Anchors
@@ -167,8 +151,8 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 				Description					= "Region highlight Y que muestra los precios de inicio/fin y el tamano de la region.";
 				DrawingState				= DrawingState.Building;
 
-				StartAnchor					= new ChartAnchor { IsEditing = true, DrawingTool = this, DisplayName = "Start Y" };
-				EndAnchor					= new ChartAnchor { IsEditing = true, DrawingTool = this, DisplayName = "End Y" };
+				StartAnchor					= new ChartAnchor { IsEditing = true, DrawingTool = this, DisplayName = "Start" };
+				EndAnchor					= new ChartAnchor { IsEditing = true, DrawingTool = this, DisplayName = "End" };
 
 				AreaBrush					= new SolidColorBrush(Color.FromRgb(0xD9, 0xFF, 0xFF));
 				AreaBrush.Freeze();

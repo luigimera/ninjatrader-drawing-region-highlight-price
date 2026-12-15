@@ -14,7 +14,7 @@ ambos bordes y el tamaño de la región (puntos / ticks / $ / %).
 ### Propiedades
 - **General**: Color/Opacity del área, stroke *Anchor* (líneas punteadas en cada precio) y *Outline* (bordes superior/inferior).
 - **Price labels**: mostrar precios, mostrar rango (None/Points/Ticks/Currency/Percent), alineación horizontal (Left/Center/Right), posición vertical (Inside/OnLine/Outside), fuente, color de texto, fondo y opacidad.
-- **Data**: Start Y / End Y editables.
+- **Data**: `Start Y` / `End Y` (precios) editables; los campos `Time` se ignoran.
 
 ### Uso
 - Clic sobre una línea de borde para seleccionarla; arrastrar un borde cambia ese precio.
