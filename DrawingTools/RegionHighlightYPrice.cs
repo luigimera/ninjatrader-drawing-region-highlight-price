@@ -122,14 +122,35 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			}
 		}
 
+		// Las anclas se ocultan en el setter (no solo en SetDefaults): si NinjaTrader las
+		// reconstruye (cargar workspace, plantilla, copiar el dibujo) la ancla nueva
+		// llega con los campos Time visibles y hay que volver a ocultarlos.
+		private ChartAnchor startAnchor;
+		private ChartAnchor endAnchor;
+
 		[Display(Order = 2)]
-		public ChartAnchor EndAnchor { get; set; }
+		public ChartAnchor EndAnchor
+		{
+			get => endAnchor;
+			set { endAnchor = value; HideAnchorTime(endAnchor); }
+		}
 
 		[Display(ResourceType = typeof(Custom.Resource), Name = "NinjaScriptDrawingToolTextOutlineStroke", GroupName = "NinjaScriptGeneral", Order = 6)]
 		public Stroke OutlineStroke { get; set; }
 
 		[Display(Order = 1)]
-		public ChartAnchor StartAnchor { get; set; }
+		public ChartAnchor StartAnchor
+		{
+			get => startAnchor;
+			set { startAnchor = value; HideAnchorTime(startAnchor); }
+		}
+
+		// solo importa el precio: oculta "Start Time" / "End Time" (igual que el nativo)
+		private static void HideAnchorTime(ChartAnchor anchor)
+		{
+			if (anchor != null)
+				anchor.IsXPropertiesVisible = false;
+		}
 
 		#endregion
 
@@ -413,10 +434,6 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 				StartAnchor							= new ChartAnchor { DisplayName = Custom.Resource.NinjaScriptDrawingToolAnchorStart, IsEditing = true, DrawingTool = this };
 				ZOrderType							= DrawingToolZOrder.AlwaysDrawnFirst;
 
-				// solo importa el precio: oculta "Start Time" / "End Time" (igual que el nativo)
-				StartAnchor.IsXPropertiesVisible	= false;
-				EndAnchor.IsXPropertiesVisible		= false;
-
 				IsPriceMarkerVisible				= true;
 				ShowPrices							= true;
 				RangeMode							= RegionPriceRangeMode.None;
@@ -447,6 +464,10 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			Stroke outlineStroke		= OutlineStroke;
 			outlineStroke.RenderTarget	= RenderTarget;
 			ChartPanel chartPanel		= chartControl.ChartPanels[PanelIndex];
+
+			// por seguridad: que los campos Time sigan ocultos aunque las anclas hayan sido reemplazadas
+			HideAnchorTime(StartAnchor);
+			HideAnchorTime(EndAnchor);
 
 			// recenter region anchors to always be onscreen/centered
 			double middleX = chartPanel.X + chartPanel.W / 2d;
