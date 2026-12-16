@@ -66,6 +66,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 
 		#region Propiedades -> General
 
+		[XmlIgnore]
 		[Display(Name = "Color - area", GroupName = "General", Order = 1)]
 		public System.Windows.Media.Brush AreaBrush { get; set; }
 
@@ -105,6 +106,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 		[Display(Name = "Font", GroupName = "Price labels", Order = 5)]
 		public SimpleFont Font { get; set; }
 
+		[XmlIgnore]
 		[Display(Name = "Text color", GroupName = "Price labels", Order = 6)]
 		public System.Windows.Media.Brush TextBrush { get; set; }
 
@@ -115,6 +117,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			set { TextBrush = Serialize.StringToBrush(value); }
 		}
 
+		[XmlIgnore]
 		[Display(Name = "Background color", GroupName = "Price labels", Order = 7)]
 		public System.Windows.Media.Brush LabelBackgroundBrush { get; set; }
 
@@ -133,40 +136,14 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 
 		#region Propiedades -> Data
 
-		// Las anclas guardan Time + Price, pero esta herramienta solo usa el precio.
-		// IsBrowsable = false las oculta de la ventana Properties (por eso no aparecen
-		// los campos Start/End Time); el precio se edita con Start Y / End Y de abajo.
-		// Se aplica en el setter para que tambien valga al cargar un dibujo guardado.
-		private ChartAnchor startAnchor;
-		private ChartAnchor endAnchor;
+		// Igual que el RegionHighlightY nativo: las anclas guardan Time + Price, pero aqui
+		// solo importa el precio. IsXPropertiesVisible = false (en SetDefaults) oculta los
+		// campos Start/End Time y deja solo "Start Y" / "End Y".
+		[Display(Order = 2)]
+		public ChartAnchor EndAnchor { get; set; }
 
-		public ChartAnchor StartAnchor
-		{
-			get { return startAnchor; }
-			set { startAnchor = value; if (startAnchor != null) startAnchor.IsBrowsable = false; }
-		}
-
-		public ChartAnchor EndAnchor
-		{
-			get { return endAnchor; }
-			set { endAnchor = value; if (endAnchor != null) endAnchor.IsBrowsable = false; }
-		}
-
-		[XmlIgnore]
-		[Display(Name = "Start Y", GroupName = "Data", Order = 1)]
-		public double StartY
-		{
-			get { return StartAnchor != null ? StartAnchor.Price : 0; }
-			set { if (StartAnchor != null) StartAnchor.Price = value; }
-		}
-
-		[XmlIgnore]
-		[Display(Name = "End Y", GroupName = "Data", Order = 2)]
-		public double EndY
-		{
-			get { return EndAnchor != null ? EndAnchor.Price : 0; }
-			set { if (EndAnchor != null) EndAnchor.Price = value; }
-		}
+		[Display(Order = 1)]
+		public ChartAnchor StartAnchor { get; set; }
 
 		#endregion
 
@@ -186,6 +163,9 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 				StartAnchor					= new ChartAnchor { IsEditing = true, DrawingTool = this, DisplayName = "Start" };
 				EndAnchor					= new ChartAnchor { IsEditing = true, DrawingTool = this, DisplayName = "End" };
 
+				StartAnchor.IsXPropertiesVisible	= false;
+				EndAnchor.IsXPropertiesVisible		= false;
+
 				AreaBrush					= new SolidColorBrush(Color.FromRgb(0xD9, 0xFF, 0xFF));
 				AreaBrush.Freeze();
 				AreaOpacity					= 25;
@@ -193,7 +173,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 				OutlineStroke				= new Stroke(Brushes.Cyan, DashStyleHelper.Solid, 4f);
 
 				ShowPrices					= true;
-				RangeMode					= RegionPriceRangeMode.Points;
+				RangeMode					= RegionPriceRangeMode.None;
 				HorizontalAlign				= RegionPriceHAlign.Right;
 				VerticalPlacement			= RegionPriceVPlacement.Inside;
 				Font						= new SimpleFont("Arial", 12);
