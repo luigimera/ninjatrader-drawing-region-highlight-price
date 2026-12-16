@@ -65,7 +65,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 	{
 		private				int							areaOpacity;
 		private				Brush						areaBrush;
-		private	readonly	DeviceBrush					areaBrushDevice			= new();
+		private	readonly	DeviceBrush					areaBrushDevice			= new DeviceBrush();
 		private	const		double						cursorSensitivity		= 15;
 		private				ChartAnchor					editingAnchor;
 		private				bool						hasSetZOrder;
@@ -234,7 +234,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			Brush markerBrush = OutlineStroke != null && OutlineStroke.Brush != null ? OutlineStroke.Brush : Brushes.Goldenrod;
 
 			// indexer (no Add): si ambos precios son iguales no debe lanzar excepcion
-			Dictionary<double, Brush> markers = new();
+			Dictionary<double, Brush> markers = new Dictionary<double, Brush>();
 			markers[StartAnchor.Price]	= markerBrush;
 			markers[EndAnchor.Price]	= markerBrush;
 			return markers;
@@ -282,7 +282,7 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			Point		endPoint	= EndAnchor.GetPoint(chartControl, chartPanel, chartScale);
 
 			double		middleX		= chartPanel.X + chartPanel.W / 2.0;
-			Point		midPoint	= new((startPoint.X + endPoint.X) / 2, (startPoint.Y + endPoint.Y) / 2);
+			Point		midPoint	= new Point((startPoint.X + endPoint.X) / 2, (startPoint.Y + endPoint.Y) / 2);
 			return new[] { startPoint, midPoint, endPoint }.Select(p => new Point(middleX, p.Y)).ToArray();
 		}
 
@@ -477,9 +477,11 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 			// align to full pixel to avoid unneeded aliasing
 			float strokePixAdjust = Math.Abs(outlineStroke.Width % 2d).ApproxCompare(0) == 0 ? 0.5f : 0f;
 
-			SharpDX.RectangleF rect = new(
-				chartPanel.X - outlineStroke.Width + strokePixAdjust, (float) startPoint.Y + strokePixAdjust,
-				chartPanel.X + chartPanel.W + outlineStroke.Width * 2, (float) (endPoint.Y - startPoint.Y));
+			float rectX		= chartPanel.X - outlineStroke.Width + strokePixAdjust;
+			float rectY		= (float) startPoint.Y + strokePixAdjust;
+			float rectW		= chartPanel.X + chartPanel.W + outlineStroke.Width * 2;
+			float rectH		= (float) (endPoint.Y - startPoint.Y);
+			SharpDX.RectangleF rect = new SharpDX.RectangleF(rectX, rectY, rectW, rectH);
 
 			if (!IsInHitTest && areaBrushDevice.BrushDX != null)
 				RenderTarget.FillRectangle(rect, areaBrushDevice.BrushDX);
