@@ -1,22 +1,27 @@
-# ninjatrader-new
+# NinjaTrader 8 – Region Highlight Y (price)
 
-## RegionHighlightYPrice (NinjaTrader 8 – Drawing Tool)
+Drawing tool `DrawingTools/RegionHighlightYPrice.cs`: es una copia estructural del
+`RegionHighlightY` nativo (cursores, ancla central, z-order, autoscale, alertas, métodos
+`Draw`) más la parte de precios.
 
-Región horizontal (como *Region highlight y*) que además **muestra los precios** de
-ambos bordes y el tamaño de la región (puntos / ticks / $ / %).
+## Instalación
+1. Copiar `DrawingTools/RegionHighlightYPrice.cs` a `Documents\NinjaTrader 8\bin\Custom\DrawingTools\`
+2. NinjaScript Editor → F5 (compilar).
+3. Drawing tools → **Region highlight y (price)**. Dos clics: precio inicial y final.
 
-### Instalación
-1. Copiar `DrawingTools/RegionHighlightYPrice.cs` a  
-   `Documents\NinjaTrader 8\bin\Custom\DrawingTools\`
-2. En NinjaTrader: *New > NinjaScript Editor* → F5 (compilar).
-3. En el gráfico: *Drawing tools* → **Region highlight y (price)**. Dos clics: precio inicial y final.
+## Igual que el nativo
+- Propiedades General: Color/Opacity del área, *Anchor* (línea que une las anclas, visible al seleccionar), *Outline*.
+- Data: `Start Y` / `End Y` (los `Time` están ocultos con `IsXPropertiesVisible = false`).
+- Se dibuja detrás de las velas, respeta *Auto scale*, soporta alertas (Cross inside / outside).
+- Interacción: arrastrar las anclas centrales cambia el precio; arrastrar un borde mueve la región.
 
-### Propiedades
-- **General**: Color/Opacity del área, stroke *Anchor* (líneas punteadas en cada precio) y *Outline* (bordes superior/inferior).
-- **Price labels**: mostrar precios, mostrar rango (None/Points/Ticks/Currency/Percent), alineación horizontal (Left/Center/Right), posición vertical (Inside/OnLine/Outside), fuente, color de texto, fondo y opacidad.
-- **Data**: `Start Y` / `End Y` (precios) editables; los `Time` se ocultan con `IsXPropertiesVisible = false`, como el nativo.
+## Añadido: precios
+Grupo **Price labels**:
+- **Price markers (axis)**: etiquetas de precio en el eje de cada borde (mismo mecanismo que `HorizontalLine`, `GetPriceMarkers`).
+- **Show prices on chart**: precio de cada borde dentro del gráfico (alineación, posición vertical, fuente, colores).
+- **Show range**: tamaño de la región en puntos / ticks / $ / %.
 
-### Uso
-- Clic sobre una línea de borde para seleccionarla; arrastrar un borde cambia ese precio.
-- Con la región seleccionada, arrastrar dentro de ella la mueve completa.
-- Los precios se redondean al tick del instrumento.
+## Desde un indicador / estrategia
+```csharp
+Draw.RegionHighlightYPrice(this, "zona", 26500, 26800, Brushes.Goldenrod);
+```
