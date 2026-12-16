@@ -133,8 +133,40 @@ namespace NinjaTrader.NinjaScript.DrawingTools
 
 		#region Propiedades -> Data
 
-		public ChartAnchor StartAnchor	{ get; set; }
-		public ChartAnchor EndAnchor	{ get; set; }
+		// Las anclas guardan Time + Price, pero esta herramienta solo usa el precio.
+		// IsBrowsable = false las oculta de la ventana Properties (por eso no aparecen
+		// los campos Start/End Time); el precio se edita con Start Y / End Y de abajo.
+		// Se aplica en el setter para que tambien valga al cargar un dibujo guardado.
+		private ChartAnchor startAnchor;
+		private ChartAnchor endAnchor;
+
+		public ChartAnchor StartAnchor
+		{
+			get { return startAnchor; }
+			set { startAnchor = value; if (startAnchor != null) startAnchor.IsBrowsable = false; }
+		}
+
+		public ChartAnchor EndAnchor
+		{
+			get { return endAnchor; }
+			set { endAnchor = value; if (endAnchor != null) endAnchor.IsBrowsable = false; }
+		}
+
+		[XmlIgnore]
+		[Display(Name = "Start Y", GroupName = "Data", Order = 1)]
+		public double StartY
+		{
+			get { return StartAnchor != null ? StartAnchor.Price : 0; }
+			set { if (StartAnchor != null) StartAnchor.Price = value; }
+		}
+
+		[XmlIgnore]
+		[Display(Name = "End Y", GroupName = "Data", Order = 2)]
+		public double EndY
+		{
+			get { return EndAnchor != null ? EndAnchor.Price : 0; }
+			set { if (EndAnchor != null) EndAnchor.Price = value; }
+		}
 
 		#endregion
 
